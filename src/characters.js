@@ -240,13 +240,24 @@ export function makeHeroModel(name = 'Pudgy Pengu', cosmetic = 'Classic Kingdom'
   }
 
   const shadowDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(0.68, 24),
-    new THREE.MeshBasicMaterial({ color: 0x051024, transparent: true, opacity: 0.38, depthWrite: false })
+    new THREE.CircleGeometry(0.72, 24),
+    new THREE.MeshBasicMaterial({ color: 0x030816, transparent: true, opacity: 0.52, depthWrite: false })
   );
   shadowDisc.rotation.x = -Math.PI / 2;
   shadowDisc.position.y = 0.03;
   shadowDisc.renderOrder = 2;
   root.add(shadowDisc);
+
+  if (castShadows) {
+    const playerRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.68, 0.86, 28),
+      new THREE.MeshBasicMaterial({ color: 0x14f195, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false })
+    );
+    playerRing.rotation.x = -Math.PI / 2;
+    playerRing.position.y = 0.04;
+    playerRing.renderOrder = 3;
+    root.add(playerRing);
+  }
 
   const auraRing = new THREE.Mesh(
     new THREE.TorusGeometry(0.75, 0.06, 8, 28),

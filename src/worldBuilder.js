@@ -63,7 +63,7 @@ export function buildMarioCourse({
 
   // 1. Atmospheric Sky Dome, Fog, & Dynamic PMREM Reflections
   scene.background = new THREE.Color(world.skyMid);
-  scene.fog = new THREE.Fog(world.fog, 110, 340);
+  scene.fog = new THREE.Fog(world.fog, 175, 460);
   if (renderer) {
     scene.environment = buildEnvironmentMap(renderer, world);
     scene.environmentIntensity = 0.88;
@@ -371,7 +371,9 @@ export function buildMarioCourse({
       if (!isGap) {
         const block = addMesh(scene, new THREE.BoxGeometry(width, 2.2, segLen - 0.8), tileMat, curveX, elevY - 1.1, z);
         ctx.platforms.push(block);
-        addMesh(scene, new THREE.BoxGeometry(width + 0.4, 0.32, segLen - 0.5), trimMat, curveX, elevY - 0.15, z, scene, false);
+        // Thick overhanging Mario-3D-World lip + dark cliff under-body for crisp edge contrast
+        addMesh(scene, new THREE.BoxGeometry(width + 0.55, 0.38, segLen - 0.35), trimMat, curveX, elevY - 0.16, z, scene, false);
+        addMesh(scene, new THREE.BoxGeometry(width - 0.6, 2.8, segLen - 1.4), mat(0x1f2b47, 0.85, 0.05), curveX, elevY - 2.6, z, scene, false);
 
         // Coins & Santa Season Holiday Presents along the route
         for (let c = -1; c <= 1; c++) {

@@ -255,15 +255,15 @@ function init3D() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.0;
 
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.16, 0.3, 0.86);
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.06, 0.25, 0.94);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
 
-  const hemi = new THREE.HemisphereLight(0xf6fbff, 0x3b638f, 1.45);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x1b3a6b, 1.15);
   scene.add(hemi);
 
   sunLight = new THREE.DirectionalLight(0xfff4d6, 3.1);
@@ -1071,19 +1071,21 @@ function updateGame(dt) {
 
   const jumpDown = Boolean(keys.Space || keys.KeyZ);
   if (jumpDown && !jumpHeld) jumpBuffer = 0.16;
+  if (!jumpDown && jumpHeld && velY > 4.2 && !groundPounding) velY *= 0.52;
   jumpHeld = jumpDown;
   jumpBuffer = Math.max(0, jumpBuffer - dt);
-  coyoteTime = grounded ? 0.14 : Math.max(0, coyoteTime - dt);
+  coyoteTime = grounded ? 0.18 : Math.max(0, coyoteTime - dt);
   dashCooldown = Math.max(0, dashCooldown - dt);
   dashTimer = Math.max(0, dashTimer - dt);
 
   if ((keys.ShiftLeft || keys.ShiftRight) && dashCooldown <= 0) {
     const dx = hasInput ? dir.x : Math.sin(player.rotation.y);
     const dz = hasInput ? dir.z : Math.cos(player.rotation.y);
-    moveVX = dx * speed * 2.1;
-    moveVZ = dz * speed * 2.1;
-    dashTimer = 0.24;
-    dashCooldown = 0.78;
+    moveVX = dx * speed * 2.15;
+    moveVZ = dz * speed * 2.15;
+    if (!grounded && velY < 4) velY = 4.5; // Mario-style Air Dive!
+    dashTimer = 0.26;
+    dashCooldown = 0.72;
     sound.dash();
     vfx?.spawnBurst(player.position, 0x45f5d2, 9, 4.5, 0.8);
     triggerPvpAttack('tackle');
@@ -1097,7 +1099,7 @@ function updateGame(dt) {
   if (!groundPounding) {
     const desiredVX = (hasInput ? dir.x : 0) * speed * dashMul;
     const desiredVZ = (hasInput ? dir.z : (dashTimer > 0 ? Math.cos(player.rotation.y) : 0)) * speed * dashMul;
-    const steer = grounded ? (hasInput ? 18 : 11) : 10;
+    const steer = grounded ? (hasInput ? 24 : 14) : 16;
     moveVX = THREE.MathUtils.damp(moveVX, desiredVX, steer, dt);
     moveVZ = THREE.MathUtils.damp(moveVZ, desiredVZ, steer, dt);
   }
@@ -1431,14 +1433,14 @@ function updateCameraFollow(dt) {
     camera.updateProjectionMatrix();
   }
 
-  const offset = new THREE.Vector3(0, 6.2, 11.4);
+  const offset = new THREE.Vector3(0, 8.2, 13.0);
   const targetPos = player.position.clone().add(offset);
   if (screenShake > 0) {
     targetPos.x += (Math.random() - 0.5) * screenShake;
     targetPos.y += (Math.random() - 0.5) * screenShake;
   }
-  camera.position.lerp(targetPos, 1 - Math.exp(-9 * dt));
-  camera.lookAt(player.position.x * 0.7, player.position.y + 1.4, player.position.z - 6.5);
+  camera.position.lerp(targetPos, 1 - Math.exp(-10 * dt));
+  camera.lookAt(player.position.x * 0.7, player.position.y + 1.1, player.position.z - 8.5);
 
   // Keep directional sun shadow camera centered around the player!
   if (sunLight) {

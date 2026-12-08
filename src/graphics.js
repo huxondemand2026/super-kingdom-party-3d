@@ -444,14 +444,17 @@ export function buildEnvironmentMap(renderer, world) {
 export function applyGraphicsQuality(tier, renderer, bloomPass, sun) {
   if (!renderer) return;
   const presets = {
-    ultra: { dpr: Math.min(window.devicePixelRatio || 1, 2.0), shadow: 2048, bloom: 0.22 },
-    high: { dpr: Math.min(window.devicePixelRatio || 1, 1.5), shadow: 2048, bloom: 0.16 },
-    medium: { dpr: Math.min(window.devicePixelRatio || 1, 1.15), shadow: 1024, bloom: 0.08 }
+    ultra: { dpr: Math.min(window.devicePixelRatio || 1, 2.0), shadow: 4096, bloom: 0.10 },
+    high: { dpr: Math.min(window.devicePixelRatio || 1, 1.5), shadow: 2048, bloom: 0.06 },
+    medium: { dpr: Math.min(window.devicePixelRatio || 1, 1.15), shadow: 1024, bloom: 0.03 }
   };
   const cfg = presets[tier] || presets.high;
   renderer.setPixelRatio(cfg.dpr);
   renderer.setSize(window.innerWidth, window.innerHeight);
-  if (bloomPass) bloomPass.strength = cfg.bloom;
+  if (bloomPass) {
+    bloomPass.strength = cfg.bloom;
+    bloomPass.threshold = 0.94;
+  }
   if (sun && sun.shadow && sun.shadow.mapSize.width !== cfg.shadow) {
     sun.shadow.mapSize.set(cfg.shadow, cfg.shadow);
     sun.shadow.map?.dispose?.();
