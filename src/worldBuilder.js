@@ -93,10 +93,11 @@ export function buildMarioCourse({
   };
 
   scene.background = new THREE.Color(world.skyMid);
-  scene.fog = new THREE.Fog(world.fog, 175, 460);
+  // Push fog far beyond the course so gameplay stays 100% crystal-clear with zero milky mist
+  scene.fog = new THREE.Fog(world.fog, 320, 920);
   if (renderer) {
     scene.environment = buildEnvironmentMap(renderer, world);
-    scene.environmentIntensity = 0.85;
+    scene.environmentIntensity = 0.34;
   }
 
   const { dome, uniforms: skyUniforms } = makeAtmosphericSkyDome(world);
@@ -502,6 +503,29 @@ export function buildMarioCourse({
 
   scene.add(goalGroup);
   ctx.goal = goalGroup;
+
+  // Instanced Grass/Frost Tufts & Festive Lanterns along main course margins (1 draw call!)
+  if (!isArenaMode) {
+    const tuftCount = Math.min(260, Math.floor(length * 1.2));
+    const tuftMat = mat(world.liquid === 'lava' ? 0xff7733 : 0x52d65e, 0.65, 0.02);
+    const tuftInst = new THREE.InstancedMesh(new THREE.ConeGeometry(0.24, 0.7, 6), tuftMat, tuftCount);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < tuftCount; i++) {
+      const z = -12 - (i / tuftCount) * (length - 12);
+      const s = Math.floor(-z / 14);
+      const curveX = Math.sin(s * 0.5 + level * 0.3) * 3.6;
+      const elevY = (s % 4 === 2) ? 1.25 : (s % 4 === 3) ? 2.2 : 0;
+      const side = i % 2 === 0 ? -1 : 1;
+      dummy.position.set(curveX + side * (6.2 + (i % 3) * 0.45), elevY + 0.32, z);
+      dummy.rotation.y = i * 1.1;
+      dummy.scale.setScalar(0.8 + (i % 4) * 0.2);
+      dummy.updateMatrix();
+      tuftInst.setMatrixAt(i, dummy.matrix);
+    }
+    tuftInst.instanceMatrix.needsUpdate = true;
+    scene.add(tuftInst);
+    ctx.scenery.push(tuftInst);
+  }
 
   return ctx;
 }

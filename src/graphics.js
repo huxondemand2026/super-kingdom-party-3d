@@ -349,10 +349,10 @@ export function makeAtmosphericSkyDome(world) {
         float sunDisc = smoothstep(0.9968, 0.9993, sunDot) * 1.25;
         sky += uSunColor * (sunHalo + sunDisc);
 
-        // Soft drifting cloud bands near horizon
-        if (dir.y > 0.02 && dir.y < 0.38) {
+        // Crisp high clouds well above the horizon so the horizon line stays sharp
+        if (dir.y > 0.14 && dir.y < 0.44) {
           float wave = sin(dir.x * 11.0 + uTime * 0.15) * cos(dir.z * 9.0 - uTime * 0.12);
-          float band = smoothstep(0.15, 0.85, wave * 0.5 + 0.5) * smoothstep(0.38, 0.06, dir.y) * 0.22;
+          float band = smoothstep(0.28, 0.88, wave * 0.5 + 0.5) * smoothstep(0.44, 0.2, dir.y) * 0.16;
           sky = mix(sky, vec3(1.0), band);
         }
 

@@ -31,7 +31,8 @@ test('Advanced graphics shaders, PMREM IBL, VFX, wallet gate and invisible scrol
   assert.match(graphicsJs, /makeQuestionBlockMaterial/);
   assert.match(graphicsJs, /makeClearPipeMaterial/);
   assert.match(graphicsJs, /applyGraphicsQuality/);
-  assert.match(mainJs, /OutputPass/);
+  assert.match(mainJs, /ACESFilmicToneMapping/);
+  assert.match(worldBuilderJs, /320, 920/);
   assert.match(mainJs, /triggerGroundPound/);
   assert.match(mainJs, /doLongJump/);
   assert.match(mainJs, /unlockLobbyForWallet/);

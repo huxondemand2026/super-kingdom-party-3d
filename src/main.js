@@ -1,8 +1,4 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 import {
   SANTA_SEASON, WORLDS, HEROES, POWERUPS, COSMETICS, NFT_CATALOG, BATTLE_PASS_TIERS, PARTY_MODES, UPGRADES
@@ -264,18 +260,16 @@ function init3D() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 0.94;
 
-  composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.06, 0.25, 0.94);
-  composer.addPass(bloomPass);
-  composer.addPass(new OutputPass());
+  // Render directly through hardware MSAA WebGLRenderer for zero bloom-mist haze and razor-sharp edges
+  composer = null;
+  bloomPass = null;
 
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x1b3a6b, 1.15);
+  const hemi = new THREE.HemisphereLight(0xd4ebff, 0x1a2d52, 0.58);
   scene.add(hemi);
 
-  sunLight = new THREE.DirectionalLight(0xfff4d6, 3.1);
+  sunLight = new THREE.DirectionalLight(0xfff2d6, 1.78);
   sunLight.position.set(-22, 38, 22);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
@@ -290,7 +284,7 @@ function init3D() {
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  const rim = new THREE.DirectionalLight(0x7be8ff, 1.15);
+  const rim = new THREE.DirectionalLight(0x5ed4ff, 0.44);
   rim.position.set(28, 18, -32);
   scene.add(rim);
 

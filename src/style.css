@@ -34,18 +34,17 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
   width: 100%;
   height: 100%;
   display: block;
-  filter: saturate(1.16) contrast(1.05);
 }
 
 .vignette {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(6, 15, 38, 0.86) 0%, rgba(7, 20, 48, 0.62) 42%, rgba(7, 20, 48, 0.08) 78%),
-              linear-gradient(0deg, rgba(6, 15, 38, 0.88) 0%, transparent 32%, rgba(6, 15, 38, 0.45) 100%);
+  background: linear-gradient(90deg, rgba(6, 15, 38, 0.82) 0%, rgba(7, 20, 48, 0.56) 40%, rgba(7, 20, 48, 0.05) 75%),
+              linear-gradient(0deg, rgba(6, 15, 38, 0.82) 0%, transparent 30%, rgba(6, 15, 38, 0.38) 100%);
 }
 .gameplay-active .vignette {
-  background: radial-gradient(ellipse at 50% 48%, transparent 56%, rgba(4, 10, 26, 0.22) 100%);
+  display: none;
 }
 .gameplay-active .bottom-nav { transform: translateY(105%); opacity: 0; pointer-events: none; transition: .22s; }
 

@@ -14,29 +14,29 @@ export const SANTA_SEASON = {
 
 export const WORLDS = [
   {
-    name: 'Mushroom Meadow', icon: '🍄', skyTop: '#1678e8', skyMid: '#63bfff', skyHorizon: '#dff5ff',
-    sunColor: 0xfff5d6, groundA: '#43be52', groundB: '#2f9e40', trim: 0xffd147,
-    liquid: 'water', liquidA: '#1a8fe3', liquidB: '#70e2ff', fog: 0xb6e7ff
+    name: 'Mushroom Meadow', icon: '🍄', skyTop: '#0a47c4', skyMid: '#1e7ff0', skyHorizon: '#6ebfff',
+    sunColor: 0xfff5d6, groundA: '#32ad46', groundB: '#228735', trim: 0xf5b82e,
+    liquid: 'water', liquidA: '#0a54b5', liquidB: '#18a8e3', fog: 0x6ebfff
   },
   {
-    name: 'Pudgy Glacier Bay', icon: '🐧', skyTop: '#1158b8', skyMid: '#56b4f5', skyHorizon: '#e2f7ff',
-    sunColor: 0xfff8eb, groundA: '#9be2ff', groundB: '#6cc8f5', trim: 0xffffff,
-    liquid: 'water', liquidA: '#0f6db8', liquidB: '#74e8ff', fog: 0xc4efff
+    name: 'Pudgy Glacier Bay', icon: '🐧', skyTop: '#0c3da3', skyMid: '#2472d9', skyHorizon: '#7bc8ff',
+    sunColor: 0xfff8eb, groundA: '#5bc2f0', groundB: '#3ca3db', trim: 0xd9f4ff,
+    liquid: 'water', liquidA: '#094b96', liquidB: '#25b5eb', fog: 0x7bc8ff
   },
   {
-    name: 'Candy Cloud Kingdom', icon: '🍭', skyTop: '#764be2', skyMid: '#d57eeb', skyHorizon: '#ffe4f4',
-    sunColor: 0xffeef8, groundA: '#ff8fb8', groundB: '#f76ca1', trim: 0xfff1a8,
-    liquid: 'cloud', liquidA: '#ffcae6', liquidB: '#ffffff', fog: 0xf7d8f5
+    name: 'Candy Cloud Kingdom', icon: '🍭', skyTop: '#5b30c7', skyMid: '#b556cf', skyHorizon: '#f2a2d6',
+    sunColor: 0xffeef8, groundA: '#eb6599', groundB: '#c9447a', trim: 0xffe066,
+    liquid: 'cloud', liquidA: '#e896c8', liquidB: '#fff0f8', fog: 0xf2a2d6
   },
   {
-    name: 'Koopa Magma Citadel', icon: '🌋', skyTop: '#240b18', skyMid: '#7d2028', skyHorizon: '#ff7d38',
-    sunColor: 0xffaa52, groundA: '#4e4157', groundB: '#352b3d', trim: 0xff6b2b,
-    liquid: 'lava', liquidA: '#cc2900', liquidB: '#ffcc33', fog: 0x7a2a24
+    name: 'Koopa Magma Citadel', icon: '🌋', skyTop: '#1c0814', skyMid: '#631620', skyHorizon: '#d95326',
+    sunColor: 0xffaa52, groundA: '#4a3d54', groundB: '#2e2536', trim: 0xff5a20,
+    liquid: 'lava', liquidA: '#b52000', liquidB: '#ffaa22', fog: 0x6b201c
   },
   {
-    name: 'Starlight Rainbow Way', icon: '🌈', skyTop: '#0b0e36', skyMid: '#2c2578', skyHorizon: '#7850c9',
-    sunColor: 0xffe69c, groundA: '#5f8cff', groundB: '#b967ff', trim: 0x6ef7ff,
-    liquid: 'void', liquidA: '#19144f', liquidB: '#8c52ff', fog: 0x2d246e
+    name: 'Starlight Rainbow Way', icon: '🌈', skyTop: '#070926', skyMid: '#221c63', skyHorizon: '#5b3ab0',
+    sunColor: 0xffe69c, groundA: '#4a76e8', groundB: '#9c4ce8', trim: 0x38e8ff,
+    liquid: 'void', liquidA: '#130e42', liquidB: '#733de8', fog: 0x221c63
   },
   {
     name: 'Acorn Treehouse Park', icon: '🌳', skyTop: '#1d82d8', skyMid: '#73cbff', skyHorizon: '#e9f7df',
