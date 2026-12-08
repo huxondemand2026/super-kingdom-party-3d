@@ -13,13 +13,14 @@ export function clearGraphicsCache() {
 }
 
 /**
- * Mario 3D World style vibrant checkered tile PBR material with procedural bump & roughness maps.
+ * High-resolution 1024x1024 Mario-3D-World checkered turf/tile PBR material
+ * with crisp corner bevels, grass/frost micro-details, and bump shading.
  */
 export function makeMarioTileMaterial(world) {
-  const key = `tile-${world.name}`;
+  const key = `tile-hq-${world.name}`;
   if (materialCache.has(key)) return materialCache.get(key);
 
-  const size = 512;
+  const size = 1024;
   const colorCanvas = document.createElement('canvas');
   colorCanvas.width = size;
   colorCanvas.height = size;
@@ -40,43 +41,41 @@ export function makeMarioTileMaterial(world) {
       c.fillStyle = even ? world.groundA : world.groundB;
       c.fillRect(x, y, step, step);
 
-      // Soft inner highlight & beveled seam like Nintendo Switch 3D World tiles
+      // Glossy top-left bevel & darker recessed seam
       const grad = c.createLinearGradient(x, y, x + step, y + step);
-      grad.addColorStop(0, 'rgba(255,255,255,0.22)');
-      grad.addColorStop(0.5, 'rgba(255,255,255,0)');
-      grad.addColorStop(1, 'rgba(0,0,0,0.16)');
+      grad.addColorStop(0, 'rgba(255,255,255,0.24)');
+      grad.addColorStop(0.55, 'rgba(255,255,255,0)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.22)');
       c.fillStyle = grad;
-      c.fillRect(x + 4, y + 4, step - 8, step - 8);
+      c.fillRect(x + 6, y + 6, step - 12, step - 12);
 
-      c.strokeStyle = 'rgba(255,255,255,0.22)';
-      c.lineWidth = 3;
-      c.strokeRect(x + 3, y + 3, step - 6, step - 6);
-      c.strokeStyle = 'rgba(0,0,0,0.18)';
-      c.lineWidth = 2;
-      c.strokeRect(x + 1, y + 1, step - 2, step - 2);
+      c.strokeStyle = 'rgba(255,255,255,0.28)';
+      c.lineWidth = 4;
+      c.strokeRect(x + 5, y + 5, step - 10, step - 10);
+      c.strokeStyle = 'rgba(0,0,0,0.26)';
+      c.lineWidth = 4;
+      c.strokeRect(x + 2, y + 2, step - 4, step - 4);
 
-      // Matching bump & micro-grain
-      b.fillStyle = '#cfcfcf';
-      b.fillRect(x + 4, y + 4, step - 8, step - 8);
-      b.strokeStyle = '#555555';
-      b.lineWidth = 5;
-      b.strokeRect(x + 1, y + 1, step - 2, step - 2);
+      b.fillStyle = '#d4d4d4';
+      b.fillRect(x + 6, y + 6, step - 12, step - 12);
+      b.strokeStyle = '#383838';
+      b.lineWidth = 8;
+      b.strokeRect(x + 2, y + 2, step - 4, step - 4);
     }
   }
 
   let seed = 1337;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  for (let i = 0; i < 1600; i++) {
+  for (let i = 0; i < 3600; i++) {
     const px = rnd() * size;
     const py = rnd() * size;
-    const r = 0.6 + rnd() * 2.2;
-    c.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.08)';
+    const r = 1 + rnd() * 3.2;
+    c.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.09)';
     c.beginPath();
     c.arc(px, py, r, 0, Math.PI * 2);
     c.fill();
-
-    b.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.2)' : 'rgba(80,80,80,0.2)';
-    b.fillRect(px, py, 2, 2);
+    b.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(64,64,64,0.22)';
+    b.fillRect(px, py, 3, 3);
   }
 
   const map = new THREE.CanvasTexture(colorCanvas);
@@ -91,16 +90,61 @@ export function makeMarioTileMaterial(world) {
   bump.wrapT = THREE.RepeatWrapping;
   bump.repeat.set(2.5, 2.5);
 
-  const isIceOrRainbow = world.name.includes('Glacier') || world.name.includes('Rainbow') || world.name.includes('Crystal');
+  const isGlossy = world.name.includes('Glacier') || world.name.includes('Rainbow') || world.name.includes('Crystal');
   const mat = new THREE.MeshPhysicalMaterial({
     map,
     bumpMap: bump,
-    bumpScale: 0.06,
-    roughness: isIceOrRainbow ? 0.22 : 0.48,
-    metalness: isIceOrRainbow ? 0.14 : 0.04,
-    clearcoat: isIceOrRainbow ? 0.9 : 0.32,
-    clearcoatRoughness: isIceOrRainbow ? 0.14 : 0.28,
-    envMapIntensity: isIceOrRainbow ? 1.25 : 0.85
+    bumpScale: 0.075,
+    roughness: isGlossy ? 0.2 : 0.44,
+    metalness: isGlossy ? 0.14 : 0.04,
+    clearcoat: isGlossy ? 0.92 : 0.28,
+    clearcoatRoughness: isGlossy ? 0.12 : 0.26,
+    envMapIntensity: isGlossy ? 1.15 : 0.78
+  });
+  materialCache.set(key, mat);
+  return mat;
+}
+
+/**
+ * Layered rocky cliff-wall material for platform under-bodies so edges pop visually.
+ */
+export function makeCliffSideMaterial(world) {
+  const key = `cliff-${world.name}`;
+  if (materialCache.has(key)) return materialCache.get(key);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const c = canvas.getContext('2d');
+  c.fillStyle = '#263454';
+  c.fillRect(0, 0, 512, 512);
+
+  for (let row = 0; row < 6; row++) {
+    const y = row * 86;
+    c.fillStyle = row % 2 ? '#2e3f63' : '#212d4a';
+    c.fillRect(0, y, 512, 80);
+    for (let col = 0; col < 5; col++) {
+      const x = col * 104 + (row % 2) * 42;
+      c.fillStyle = 'rgba(255,255,255,0.06)';
+      c.fillRect(x, y + 6, 92, 68);
+      c.strokeStyle = 'rgba(0,0,0,0.35)';
+      c.lineWidth = 4;
+      c.strokeRect(x, y + 4, 94, 72);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 1);
+
+  const mat = new THREE.MeshStandardMaterial({
+    map: tex,
+    bumpMap: tex,
+    bumpScale: 0.12,
+    roughness: 0.78,
+    metalness: 0.08
   });
   materialCache.set(key, mat);
   return mat;
@@ -114,34 +158,32 @@ export function makeQuestionBlockMaterial() {
   const c = canvas.getContext('2d');
 
   const grad = c.createLinearGradient(0, 0, 256, 256);
-  grad.addColorStop(0, '#ffe45e');
-  grad.addColorStop(0.5, '#ffbb1c');
-  grad.addColorStop(1, '#e88a00');
+  grad.addColorStop(0, '#ffe866');
+  grad.addColorStop(0.5, '#ffba14');
+  grad.addColorStop(1, '#e07d00');
   c.fillStyle = grad;
   c.fillRect(0, 0, 256, 256);
 
-  c.strokeStyle = '#9c5200';
-  c.lineWidth = 14;
-  c.strokeRect(7, 7, 242, 242);
-  c.strokeStyle = '#fff5b0';
-  c.lineWidth = 5;
-  c.strokeRect(18, 18, 220, 220);
+  c.strokeStyle = '#783b00';
+  c.lineWidth = 16;
+  c.strokeRect(8, 8, 240, 240);
+  c.strokeStyle = '#fff8bd';
+  c.lineWidth = 6;
+  c.strokeRect(20, 20, 216, 216);
 
-  // Corner rivets
-  for (const [rx, ry] of [[34, 34], [222, 34], [34, 222], [222, 222]]) {
-    c.fillStyle = '#8a4600';
+  for (const [rx, ry] of [[36, 36], [220, 36], [36, 220], [220, 220]]) {
+    c.fillStyle = '#6e3400';
     c.beginPath();
     c.arc(rx, ry, 10, 0, Math.PI * 2);
     c.fill();
   }
 
-  // Crisp ? glyph with drop shadow
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.font = '900 155px Outfit, Arial, sans-serif';
-  c.fillStyle = '#733500';
-  c.fillText('?', 134, 140);
-  c.fillStyle = '#fffdf0';
+  c.font = '900 158px Outfit, Arial, sans-serif';
+  c.fillStyle = '#5c2800';
+  c.fillText('?', 135, 141);
+  c.fillStyle = '#ffffff';
   c.fillText('?', 128, 132);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -150,11 +192,11 @@ export function makeQuestionBlockMaterial() {
 
   const mat = new THREE.MeshPhysicalMaterial({
     map: tex,
-    roughness: 0.25,
-    metalness: 0.3,
-    clearcoat: 0.85,
-    emissive: 0xff9b00,
-    emissiveIntensity: 0.24
+    roughness: 0.22,
+    metalness: 0.28,
+    clearcoat: 0.9,
+    emissive: 0xff9500,
+    emissiveIntensity: 0.22
   });
   materialCache.set('qblock', mat);
   return mat;
@@ -166,7 +208,7 @@ export function makeBrickBlockMaterial() {
   canvas.width = 256;
   canvas.height = 256;
   const c = canvas.getContext('2d');
-  c.fillStyle = '#a8472a';
+  c.fillStyle = '#7a2f18';
   c.fillRect(0, 0, 256, 256);
 
   const rows = 4;
@@ -177,13 +219,13 @@ export function makeBrickBlockMaterial() {
       const bx = col * 128 + offset;
       const by = r * rowH;
       const g = c.createLinearGradient(bx, by, bx, by + rowH);
-      g.addColorStop(0, '#d96a3f');
-      g.addColorStop(1, '#9c3e22');
+      g.addColorStop(0, '#e36b3b');
+      g.addColorStop(1, '#a63e1e');
       c.fillStyle = g;
-      c.fillRect(bx + 4, by + 4, 120, rowH - 8);
-      c.strokeStyle = '#ffab78';
+      c.fillRect(bx + 5, by + 5, 118, rowH - 10);
+      c.strokeStyle = '#ffba8a';
       c.lineWidth = 3;
-      c.strokeRect(bx + 6, by + 6, 116, rowH - 12);
+      c.strokeRect(bx + 7, by + 7, 114, rowH - 14);
     }
   }
   const tex = new THREE.CanvasTexture(canvas);
@@ -191,8 +233,8 @@ export function makeBrickBlockMaterial() {
   const mat = new THREE.MeshStandardMaterial({
     map: tex,
     bumpMap: tex,
-    bumpScale: 0.08,
-    roughness: 0.68,
+    bumpScale: 0.09,
+    roughness: 0.62,
     metalness: 0.05
   });
   materialCache.set('brick', mat);
@@ -205,19 +247,19 @@ export function makeBoostPadMaterial() {
   canvas.width = 256;
   canvas.height = 256;
   const c = canvas.getContext('2d');
-  c.fillStyle = '#0e2447';
+  c.fillStyle = '#091938';
   c.fillRect(0, 0, 256, 256);
-  const colors = ['#38f9d7', '#ffe259', '#ff4b7d'];
+  const colors = ['#14f195', '#ffe259', '#ff477e'];
   for (let i = 0; i < 3; i++) {
     const y = 188 - i * 68;
     c.fillStyle = colors[i];
     c.beginPath();
-    c.moveTo(32, y + 36);
-    c.lineTo(128, y - 22);
-    c.lineTo(224, y + 36);
-    c.lineTo(192, y + 54);
+    c.moveTo(28, y + 36);
+    c.lineTo(128, y - 24);
+    c.lineTo(228, y + 36);
+    c.lineTo(194, y + 56);
     c.lineTo(128, y + 12);
-    c.lineTo(64, y + 54);
+    c.lineTo(62, y + 56);
     c.closePath();
     c.fill();
   }
@@ -227,9 +269,9 @@ export function makeBoostPadMaterial() {
   tex.wrapT = THREE.RepeatWrapping;
   const mat = new THREE.MeshStandardMaterial({
     map: tex,
-    emissive: 0x35f5dc,
+    emissive: 0x14f195,
     emissiveMap: tex,
-    emissiveIntensity: 0.85,
+    emissiveIntensity: 0.72,
     roughness: 0.25
   });
   materialCache.set('boost', mat);
@@ -239,11 +281,11 @@ export function makeBoostPadMaterial() {
 export function makeClearPipeMaterial() {
   if (materialCache.has('clearpipe')) return materialCache.get('clearpipe');
   const mat = new THREE.MeshPhysicalMaterial({
-    color: 0xbef6ff,
-    roughness: 0.06,
+    color: 0xa6f2ff,
+    roughness: 0.05,
     metalness: 0.08,
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.44,
     clearcoat: 1.0,
     clearcoatRoughness: 0.04,
     reflectivity: 1.0,
@@ -255,11 +297,8 @@ export function makeClearPipeMaterial() {
   return mat;
 }
 
-/**
- * Custom GLSL Atmospheric Sky Dome with smooth zenith-horizon gradient, glowing sun halo & subtle stars.
- */
 export function makeAtmosphericSkyDome(world) {
-  const skyGeo = new THREE.SphereGeometry(420, 48, 32);
+  const skyGeo = new THREE.SphereGeometry(460, 48, 32);
   const uniforms = {
     uTopColor: { value: new THREE.Color(world.skyTop) },
     uMidColor: { value: new THREE.Color(world.skyMid) },
@@ -267,7 +306,7 @@ export function makeAtmosphericSkyDome(world) {
     uSunColor: { value: new THREE.Color(world.sunColor) },
     uSunDir: { value: new THREE.Vector3(-0.38, 0.52, -0.76).normalize() },
     uTime: { value: 0 },
-    uStarAmount: { value: (world.liquid === 'void' || world.liquid === 'lava') ? 0.85 : 0.05 }
+    uStarAmount: { value: (world.liquid === 'void' || world.liquid === 'lava') ? 0.88 : 0.08 }
   };
 
   const skyMat = new THREE.ShaderMaterial({
@@ -302,16 +341,21 @@ export function makeAtmosphericSkyDome(world) {
       void main() {
         vec3 dir = normalize(vWorldDir);
         float h = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
-        vec3 sky = mix(uHorizonColor, uMidColor, smoothstep(0.42, 0.68, h));
-        sky = mix(sky, uTopColor, smoothstep(0.65, 0.98, h));
+        vec3 sky = mix(uHorizonColor, uMidColor, smoothstep(0.45, 0.68, h));
+        sky = mix(sky, uTopColor, smoothstep(0.65, 0.96, h));
 
-        // Sun disc & Mie-style warm atmospheric glow
         float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
-        float sunHalo = pow(sunDot, 12.0) * 0.38;
-        float sunDisc = smoothstep(0.9965, 0.9992, sunDot) * 1.35;
+        float sunHalo = pow(sunDot, 14.0) * 0.32;
+        float sunDisc = smoothstep(0.9968, 0.9993, sunDot) * 1.25;
         sky += uSunColor * (sunHalo + sunDisc);
 
-        // High-altitude twinkling stars for night/cosmic/magma worlds
+        // Soft drifting cloud bands near horizon
+        if (dir.y > 0.02 && dir.y < 0.38) {
+          float wave = sin(dir.x * 11.0 + uTime * 0.15) * cos(dir.z * 9.0 - uTime * 0.12);
+          float band = smoothstep(0.15, 0.85, wave * 0.5 + 0.5) * smoothstep(0.38, 0.06, dir.y) * 0.22;
+          sky = mix(sky, vec3(1.0), band);
+        }
+
         if (uStarAmount > 0.05 && dir.y > 0.08) {
           vec3 grid = floor(dir * 190.0);
           float n = hash(grid);
@@ -332,11 +376,8 @@ export function makeAtmosphericSkyDome(world) {
   return { dome, uniforms };
 }
 
-/**
- * Custom GLSL Animated Water / Lava / Cloud Sea surrounding the floating 3D islands.
- */
-export function makeAnimatedSea(world, length = 320) {
-  const geo = new THREE.PlaneGeometry(360, length + 220, 72, 72);
+export function makeAnimatedSea(world, length = 340) {
+  const geo = new THREE.PlaneGeometry(420, length + 260, 72, 72);
   geo.rotateX(-Math.PI / 2);
 
   const uniforms = {
@@ -350,7 +391,7 @@ export function makeAnimatedSea(world, length = 320) {
   const mat = new THREE.ShaderMaterial({
     uniforms,
     transparent: world.liquid !== 'lava',
-    opacity: 0.92,
+    opacity: 0.94,
     vertexShader: `
       uniform float uTime;
       uniform float uIsLava;
@@ -359,8 +400,8 @@ export function makeAnimatedSea(world, length = 320) {
       void main() {
         vUv = uv;
         vec3 pos = position;
-        float freq = uIsLava > 0.5 ? 0.16 : 0.24;
-        float amp = uIsLava > 0.5 ? 0.35 : 0.48;
+        float freq = uIsLava > 0.5 ? 0.16 : 0.22;
+        float amp = uIsLava > 0.5 ? 0.35 : 0.46;
         float w = sin(pos.x * freq + uTime * 1.9) * cos(pos.z * freq + uTime * 1.45) * amp;
         pos.y += w;
         vWave = w;
@@ -376,34 +417,30 @@ export function makeAnimatedSea(world, length = 320) {
       varying vec2 vUv;
       varying float vWave;
       void main() {
-        vec2 p = vUv * 26.0;
+        vec2 p = vUv * 28.0;
         float ripple = sin(p.x + uTime * 1.8 + sin(p.y * 0.7 - uTime)) * 0.5 + 0.5;
         float caustic = pow(ripple, 3.0);
-        vec3 col = mix(uColorA, uColorB, clamp(caustic * 0.65 + (vWave + 0.45) * 0.55, 0.0, 1.0));
+        vec3 col = mix(uColorA, uColorB, clamp(caustic * 0.62 + (vWave + 0.45) * 0.52, 0.0, 1.0));
         if (uIsLava > 0.5) {
           float crack = smoothstep(0.68, 0.95, ripple);
-          col += vec3(1.0, 0.55, 0.1) * crack * 0.75;
+          col += vec3(1.0, 0.55, 0.1) * crack * 0.8;
         } else if (uIsCloud > 0.5) {
           col = mix(col, vec3(1.0), 0.35);
         } else {
-          // Sunlit sparkling specular foam
           float sparkle = smoothstep(0.84, 0.98, ripple);
-          col += vec3(0.85, 0.97, 1.0) * sparkle * 0.55;
+          col += vec3(0.88, 0.98, 1.0) * sparkle * 0.52;
         }
-        gl_FragColor = vec4(col, 0.92);
+        gl_FragColor = vec4(col, 0.94);
       }
     `
   });
 
   const sea = new THREE.Mesh(geo, mat);
-  sea.position.set(0, -6.2, -length * 0.5);
+  sea.position.set(0, -7.2, -length * 0.5);
   sea.frustumCulled = false;
   return { sea, uniforms };
 }
 
-/**
- * Generates an HDR-like PMREM environment cubemap from the current world's palette.
- */
 export function buildEnvironmentMap(renderer, world) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();

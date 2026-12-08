@@ -9,15 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./src/style.css?v=3.0.0" />
+  <link rel="stylesheet" href="./src/style.css?v=3.2.0" />
 </head>
 <body>
   <div id="game-root">
     <canvas id="world"></canvas>
     <div id="loading-screen" class="loading-screen">
-      <div class="loader-mark">👑</div>
+      <div class="loader-mark">🎅</div>
       <strong>SUPER KINGDOM PARTY 3D</strong>
-      <span>Initializing 3D World Shaders &amp; Solana PvP Relay…</span>
+      <span>Loading 3D Kingdoms &amp; Solana PvP Relay…</span>
       <i></i>
     </div>
     <div class="vignette"></div>
@@ -27,50 +27,83 @@
         <span class="brand-mark">🎅</span>
         <span class="brand-word">KINGDOM PARTY <b>3D</b><small>SANTA SEASON 01 · SOLANA PVP</small></span>
       </div>
-      <div class="wallet">
+      <div class="wallet hidden" id="currency-bar">
         <span>🪙 <b id="coin-count">0</b></span>
         <span>👑 <b id="crown-count">0</b></span>
         <span>⭐ <b id="star-count">0</b></span>
         <span>💎 <b id="shard-count">0</b></span>
       </div>
       <div class="top-actions">
-        <button class="solana-pill" id="wallet-btn" title="Connect Solana Wallet">
+        <button class="solana-pill" id="wallet-btn" title="Solana Wallet Profile">
           <span class="sol-dot" id="sol-dot"></span>
-          <span id="wallet-label">CONNECT SOLANA</span>
-          <small id="wallet-balance">DEVNET</small>
+          <span id="wallet-label">CONNECT WALLET</span>
+          <small id="wallet-balance">SOLANA</small>
         </button>
-        <button class="daily-btn" id="daily-btn">🎁 DAILY</button>
+        <button class="daily-btn hidden" id="daily-btn">🎁 DAILY</button>
         <button class="icon-btn" id="sound-btn" title="Toggle sound">♫</button>
       </div>
     </header>
 
-    <main id="menu" class="screen menu-screen">
-      <div class="menu-copy">
-        <div class="eyebrow"><span class="pulse"></span> LIVE MASSIVE PVP PARTY ON SOLANA</div>
-        <div class="season-kicker"><span id="season-emoji">🎅</span><span id="season-label">SANTA SEASON 01 · HOLIDAY ROYALE</span><i>LIVE EVENT</i></div>
+    <!-- Wallet-First Profile Gate (shown before connecting Solana wallet) -->
+    <main id="wallet-gate" class="screen menu-screen">
+      <div class="menu-copy gate-card">
+        <div class="eyebrow"><span class="pulse"></span> SOLANA PROFILE REQUIRED TO PLAY</div>
+        <div class="season-kicker"><span>🎅</span><span>SANTA SEASON 01 · HOLIDAY ROYALE</span><i>LIVE PVP</i></div>
         <h1>SUPER<br><em>KINGDOM PARTY</em></h1>
-        <p class="lead">Mario-style 3D kingdoms decked out for Santa Season! Ride clear warp pipes, smash ? blocks, bump rivals off hex arenas, unlock Pudgy NFTs &amp; climb the 40-tier Battle Pass on Solana.</p>
-        <div class="menu-actions">
-          <button class="primary" id="play-party-btn">ONLINE PVP ROYALE <span>↗</span></button>
-          <button class="secondary" id="play-btn"><span>🍄</span> 300 WORLDS</button>
-          <button class="secondary" data-panel="worlds"><span>🗺️</span> WORLD MAP</button>
-          <button class="secondary tournament-menu-btn" id="tournament-btn">🏆 20-PLAYER CUP</button>
+        <p class="lead">Your Solana wallet is your persistent profile — saving your Crowns, Coins, 40-Tier Battle Pass, Pudgy NFTs, and PvP rankings on-chain.</p>
+
+        <div class="gate-form">
+          <input id="profile-name-input" type="text" maxlength="16" placeholder="Player handle (optional)" />
+          <div class="menu-actions" id="gate-wallet-buttons"></div>
+          <button class="secondary compact" id="gate-instant-btn">🔥 CONNECT INSTANT SOLANA PROFILE WALLET (NO EXTENSION NEEDED)</button>
         </div>
-        <div class="room-bar">
-          <input id="room-input" type="text" maxlength="24" placeholder="Room code (default: quickplay)" />
-          <button class="secondary compact" id="join-room-btn">JOIN / CREATE ROOM</button>
-          <span class="net-badge" id="menu-net-status">⚡ Ready for PvP</span>
-        </div>
+
         <div class="hero-proof">
-          <span>🍄 Clear Pipes &amp; ? Blocks</span>
-          <span>🐧 Pudgy-Style PvP Brawl</span>
-          <span>◈ Solana Wallet &amp; Wagers</span>
-          <span>👑 24-64 Player Lobbies</span>
+          <span>◈ Wallet-Scoped Profile</span>
+          <span>🍄 Mario-3D-World Courses</span>
+          <span>🐧 24-64 Player PvP</span>
+          <span>🎟️ 40-Tier Battle Pass</span>
         </div>
       </div>
 
       <aside class="home-showcase">
-        <div class="showcase-top"><span class="live-dot"></span> SOLANA PARTY ARENA <span class="event-code" id="showcase-cluster">DEVNET</span></div>
+        <div class="showcase-top"><span class="live-dot"></span> SANTA SEASON 01 <span class="event-code">SOLANA</span></div>
+        <div class="showcase-art">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-glow"></div>
+          <div class="showcase-snow">✦　⭐　👑　⭐　✦</div>
+          <div class="showcase-character">🎅</div>
+          <div class="showcase-gift gift-a">🍄</div>
+          <div class="showcase-gift gift-b">⭐</div>
+          <div class="showcase-caption">CONNECT<br><b>TO ENTER</b></div>
+        </div>
+        <div class="showcase-bottom">
+          <div><small>PLAYER PROFILE</small><strong>Wallet Sign-In</strong></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Main Party Lobby (unlocked after connecting Solana wallet) -->
+    <main id="menu" class="screen menu-screen hidden">
+      <div class="menu-copy">
+        <div class="eyebrow"><span class="pulse"></span> LIVE MASSIVE PVP PARTY ON SOLANA</div>
+        <div class="season-kicker"><span id="season-emoji">🎅</span><span id="season-label">SANTA SEASON 01 · HOLIDAY ROYALE</span><i id="profile-tag">VERIFIED PROFILE</i></div>
+        <h1>SUPER<br><em>KINGDOM PARTY</em></h1>
+        <p class="lead">Sprint through Mario-style 3D kingdoms, ride clear warp pipes, smash ? blocks, bump rivals off hex arenas, unlock Pudgy NFTs &amp; climb the 40-tier Battle Pass.</p>
+        <div class="menu-actions">
+          <button class="primary" id="play-party-btn">PLAY ONLINE PVP ROYALE <span>↗</span></button>
+          <button class="secondary" data-meta="modes"><span>🎮</span> GAME MODES &amp; 300 WORLDS</button>
+        </div>
+        <div class="room-bar">
+          <input id="room-input" type="text" maxlength="24" placeholder="Room code (default: quickplay)" />
+          <button class="secondary compact" id="join-room-btn">JOIN / CREATE ROOM</button>
+          <span class="net-badge" id="menu-net-status">⚡ Cloud PvP Ready</span>
+        </div>
+      </div>
+
+      <aside class="home-showcase">
+        <div class="showcase-top"><span class="live-dot"></span> WALLET PROFILE <span class="event-code" id="showcase-cluster">DEVNET</span></div>
         <div class="showcase-art">
           <div class="art-orbit orbit-one"></div>
           <div class="art-orbit orbit-two"></div>
@@ -82,20 +115,20 @@
           <div class="showcase-caption">KINGDOM<br><b>ROYALE 3D</b></div>
         </div>
         <div class="showcase-bottom">
-          <div><small>SELECTED HERO</small><strong id="showcase-hero-name">Pudgy Pengu</strong></div>
+          <div><small id="showcase-wallet-short">HERO</small><strong id="showcase-hero-name">Pudgy Pengu</strong></div>
           <button data-meta="heroes" aria-label="Change Hero">↗</button>
         </div>
         <div class="event-progress">
-          <div><span>CROWN BATTLE PASS</span><b id="pass-tier-label">TIER 00 <i>/ 40</i></b></div>
+          <div><span>SANTA SEASON PASS</span><b id="pass-tier-label">TIER 00 <i>/ 40</i></b></div>
           <div class="event-track"><i id="pass-bar-fill"></i></div>
         </div>
       </aside>
 
       <div class="menu-bottom">
-        <div class="stat-chip"><b>300</b><span>3D STAGES</span></div>
+        <div class="stat-chip"><b>300</b><span>STAGES</span></div>
         <div class="stat-chip"><b>15</b><span>KINGDOMS</span></div>
         <div class="stat-chip"><b>64</b><span>MAX / ROOM</span></div>
-        <div class="stat-chip"><b>SOL</b><span>ON-CHAIN PVP</span></div>
+        <div class="stat-chip"><b>SOL</b><span>PROFILE &amp; PVP</span></div>
       </div>
     </main>
 
@@ -109,7 +142,7 @@
         <b id="objective-text">Reach the Goal Flagpole!</b>
       </div>
       <div class="hud-right">
-        <div class="ping-pill" id="net-pill">🟢 LOCAL</div>
+        <div class="ping-pill" id="net-pill">🟢 ONLINE</div>
         <div class="hearts" id="hearts">❤️❤️❤️</div>
         <button class="icon-btn" id="pause-btn">Ⅱ</button>
       </div>
@@ -127,7 +160,7 @@
 
     <div id="toast" class="toast hidden"></div>
     <div id="controls-hint" class="controls-hint hidden">
-      WASD/ARROWS MOVE · <b>SPACE</b> 2× JUMP · <b>SHIFT</b> DASH TACKLE · <b>C</b> GROUND POUND · <b>F</b> POWER-UP · <b>1-4</b> EMOTE
+      WASD/ARROWS MOVE · <b>SPACE</b> 2× JUMP · <b>Q</b> LONG JUMP · <b>SHIFT</b> DIVE/TACKLE · <b>C</b> POUND · <b>F</b> ITEM · <b>J/L</b> CAM
     </div>
     <div id="touch-controls" class="touch-controls hidden">
       <div class="dpad">
@@ -137,7 +170,7 @@
       <div class="touch-action-stack">
         <button id="touch-power" class="power-btn">USE</button>
         <button id="touch-pound" class="pound-btn">SLAM</button>
-        <button id="touch-dash" class="dash-btn">DASH</button>
+        <button id="touch-dash" class="dash-btn">DIVE</button>
         <button id="touch-jump" class="jump-btn">JUMP</button>
       </div>
     </div>
@@ -147,7 +180,7 @@
         <div class="modal-kicker">TAKE A BREATHER</div>
         <h2>PAUSED</h2>
         <button class="primary full" id="resume-btn">BACK TO GAME</button>
-        <button class="secondary full" id="quit-btn">MAIN MENU</button>
+        <button class="secondary full" id="quit-btn">PARTY LOBBY</button>
       </div>
     </section>
 
@@ -171,7 +204,7 @@
         <h2>TRY AGAIN!</h2>
         <p>Jump back into the kingdom arena.</p>
         <button class="primary full" id="retry-btn">PLAY AGAIN</button>
-        <button class="secondary full" id="gameover-menu-btn">MAIN MENU</button>
+        <button class="secondary full" id="gameover-menu-btn">PARTY LOBBY</button>
       </div>
     </section>
 
@@ -195,8 +228,8 @@
       <div id="meta-content"></div>
     </section>
 
-    <nav class="bottom-nav">
-      <button class="nav-item active" id="nav-home"><span>🏠</span>HOME</button>
+    <nav class="bottom-nav hidden" id="bottom-nav">
+      <button class="nav-item active" id="nav-home"><span>🏠</span>LOBBY</button>
       <button class="nav-item" data-meta="heroes"><span>🎅</span>HEROES</button>
       <button class="nav-item" data-meta="modes"><span>🎮</span>MODES</button>
       <button class="nav-item" data-meta="vault"><span>◈</span>NFT &amp; SOL</button>
@@ -208,7 +241,7 @@
     </nav>
   </div>
 
-  <script src="./src/fallback.js?v=3.0.0"></script>
+  <script src="./src/fallback.js?v=3.2.0"></script>
   <script>
     window.addEventListener('error', function (event) {
       if (!window.__KINGDOM_PARTY_READY__ && event.target && event.target.tagName === 'SCRIPT') {
@@ -229,6 +262,6 @@
       }
     }
   </script>
-  <script type="module" src="./src/main.js?v=3.0.0"></script>
+  <script type="module" src="./src/main.js?v=3.2.0"></script>
 </body>
 </html>

@@ -23,11 +23,12 @@ import {
 } from './solana.js';
 
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = 'super-kingdom-party-3d-v3';
+const DEFAULT_STORAGE_KEY = 'super-kingdom-party-3d-v3';
 const DEFAULT_TREASURY = 'KP3Dy7W9xQv4M8N2rT6bH5pL3vA9sK2wX7mZ4qR8nP1';
 
-function loadState() {
-  const base = {
+function defaultProfileState() {
+  return {
+    username: '',
     coins: 250,
     crowns: 0,
     stars: 0,
@@ -54,8 +55,13 @@ function loadState() {
     gfxQuality: 'high',
     solanaCluster: 'devnet'
   };
+}
+
+function loadState(walletPubkey = null) {
+  const base = defaultProfileState();
+  const key = walletPubkey ? `skp3d-profile-${walletPubkey}` : DEFAULT_STORAGE_KEY;
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
     return {
       ...base,
       ...saved,
@@ -67,13 +73,14 @@ function loadState() {
   }
 }
 
-const state = loadState();
+let state = loadState();
 const sound = new SoundEngine();
 const solana = new SolanaClient(state.solanaCluster || 'devnet');
 
 function save() {
+  const key = solana.publicKey ? `skp3d-profile-${solana.publicKey}` : DEFAULT_STORAGE_KEY;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(key, JSON.stringify(state));
   } catch {}
   updateWalletHud();
 }
@@ -100,11 +107,11 @@ let courseCtx = null;
 let player = null;
 let velY = 0, moveVX = 0, moveVZ = 0, grounded = false;
 let jumpsLeft = 2, jumpBuffer = 0, coyoteTime = 0, jumpHeld = false;
-let dashTimer = 0, dashCooldown = 0, groundPounding = false, boostTimer = 0;
+let dashTimer = 0, dashCooldown = 0, groundPounding = false, groundPoundHang = 0, boostTimer = 0, spinTimer = 0, stompCombo = 0;
 let activePowerup = null, powerCharges = 0, starTimer = 0, featherTimer = 0;
 let activePipe = null, pipeProgress = 0;
 let projectiles = [];
-let screenShake = 0, camFovOffset = 0;
+let screenShake = 0, camFovOffset = 0, camYawOffset = 0;
 
 // Gameplay & Mode State
 let keys = {};
@@ -146,11 +153,13 @@ function updateWalletHud() {
   const bal = $('wallet-balance');
   if (solana.publicKey) {
     dot?.classList.add('connected');
-    if (label) label.textContent = shortenAddress(solana.publicKey);
+    if (label) label.textContent = state.username ? `${state.username} (${shortenAddress(solana.publicKey)})` : shortenAddress(solana.publicKey);
     if (bal) bal.textContent = `${solana.balanceSol.toFixed(2)} SOL`;
+    if ($('showcase-wallet-short')) $('showcase-wallet-short').textContent = state.username || shortenAddress(solana.publicKey);
+    if ($('profile-tag')) $('profile-tag').textContent = shortenAddress(solana.publicKey);
   } else {
     dot?.classList.remove('connected');
-    if (label) label.textContent = 'CONNECT SOLANA';
+    if (label) label.textContent = 'CONNECT WALLET';
     if (bal) bal.textContent = solana.cluster.id.toUpperCase();
   }
   if ($('showcase-cluster')) $('showcase-cluster').textContent = solana.cluster.id.toUpperCase();
@@ -737,10 +746,27 @@ function usePowerup() {
 function triggerGroundPound() {
   if (!playing || grounded || groundPounding || activePipe) return;
   groundPounding = true;
-  velY = -28;
-  moveVX *= 0.25;
-  moveVZ *= 0.25;
+  groundPoundHang = 0.09;
+  velY = 2.0;
+  moveVX *= 0.2;
+  moveVZ *= 0.2;
   sound.dash();
+}
+
+function doLongJump() {
+  if (!playing || activePipe || !grounded) return;
+  const hero = getHeroMeta(state.selectedHero);
+  const speed = 9.5 * hero.speed * (1 + upgradeLevel('speed') * 0.075);
+  const yaw = player.rotation.y;
+  moveVX = Math.sin(yaw) * speed * 2.1;
+  moveVZ = Math.cos(yaw) * speed * 2.1;
+  velY = 8.4 * hero.jump;
+  grounded = false;
+  jumpsLeft = 1;
+  spinTimer = 0.42;
+  dashTimer = 0.35;
+  sound.jump(true);
+  vfx?.spawnBurst(player.position, 0xffe066, 10, 5, 0.9);
 }
 
 function doJump() {
@@ -748,13 +774,14 @@ function doJump() {
   const hero = getHeroMeta(state.selectedHero);
   const isDouble = !grounded && jumpsLeft === 1;
   const featherBoost = featherTimer > 0 ? 1.25 : 1.0;
-  const baseJump = 10.6 * hero.jump * (1 + upgradeLevel('jump') * 0.08) * featherBoost;
-  velY = isDouble ? baseJump * 0.94 : baseJump;
+  const baseJump = 10.9 * hero.jump * (1 + upgradeLevel('jump') * 0.08) * featherBoost;
+  velY = isDouble ? baseJump * 0.96 : baseJump;
+  if (isDouble) spinTimer = 0.45;
   grounded = false;
   jumpsLeft--;
   coyoteTime = 0;
   sound.jump(isDouble);
-  vfx?.spawnBurst(player.position, isDouble ? 0x62f2ff : 0xffffff, 7, 3.5, 0.7);
+  vfx?.spawnBurst(player.position, isDouble ? 0x62f2ff : 0xffffff, 8, 3.8, 0.75);
 }
 
 // ---------- Core Game Loop ----------
@@ -901,15 +928,17 @@ function updateLeaderboardHud() {
   }
 
   rows.sort((a, b) => b.progress - a.progress);
-  const top = rows.slice(0, 12);
+  const expanded = el.classList.contains('expanded');
+  const top = rows.slice(0, expanded ? 24 : 5);
   if (!top.some((r) => r.you)) top.push(rows.find((r) => r.you));
 
   const humanCount = 1 + remotePlayers.size;
   el.innerHTML =
-    `<b>👑 ${mode.toUpperCase()} · ${humanCount} LIVE + ${rows.length - humanCount} BOTS</b>` +
+    `<b>👑 #${rows.findIndex((r) => r.you) + 1}/${rows.length} · ${humanCount} LIVE</b>` +
     top.map((r, idx) =>
       `<div class="race-row ${r.you ? 'you-row' : ''}"><span>#${idx + 1} ${r.you ? '⭐' : r.online ? '🌐' : '🤖'} ${r.name}</span><span>${Math.round(r.progress)}%</span></div>`
-    ).join('');
+    ).join('') +
+    `<div style="font-size:8px;opacity:.65;margin-top:4px;text-align:center">${expanded ? 'Click / TAB to collapse' : 'Click / TAB for full 24'}</div>`;
 }
 
 function courseProgress(entity) {
@@ -957,11 +986,20 @@ function updateGame(dt) {
   screenShake = Math.max(0, screenShake - dt * 2.5);
   sendNetState();
 
-  // Animate moving platforms, hazards, coins, ? blocks
+  // Animate moving platforms, hazards, coins, ? blocks, clear pipe rings, star rings
   for (const p of courseCtx.platforms) {
     if (p.userData?.moving) {
       p.position.x = p.userData.baseX + Math.sin(gameTime * 1.4 + p.userData.phase) * p.userData.amp;
     }
+  }
+  for (const pr of courseCtx.pipeRings || []) {
+    const t = (pr.offset + gameTime * 0.45) % 1;
+    pr.mesh.position.copy(pr.curve.getPoint(t));
+    const tangent = pr.curve.getTangent(t);
+    pr.mesh.lookAt(pr.mesh.position.clone().add(tangent));
+  }
+  for (const sr of courseCtx.starRings || []) {
+    if (!sr.collected) sr.group.rotation.y += dt * 2.5;
   }
   for (const h of courseCtx.hazards) {
     h.pivot.rotation.y += dt * h.speed;
@@ -1096,23 +1134,34 @@ function updateGame(dt) {
     jumpBuffer = 0;
   }
 
+  if (groundPounding) {
+    if (groundPoundHang > 0) {
+      groundPoundHang -= dt;
+      velY = 0;
+    } else {
+      velY = -30;
+    }
+  }
   if (!groundPounding) {
     const desiredVX = (hasInput ? dir.x : 0) * speed * dashMul;
     const desiredVZ = (hasInput ? dir.z : (dashTimer > 0 ? Math.cos(player.rotation.y) : 0)) * speed * dashMul;
-    const steer = grounded ? (hasInput ? 24 : 14) : 16;
+    const steer = grounded ? (hasInput ? 26 : 16) : 17;
     moveVX = THREE.MathUtils.damp(moveVX, desiredVX, steer, dt);
     moveVZ = THREE.MathUtils.damp(moveVZ, desiredVZ, steer, dt);
   }
+  spinTimer = Math.max(0, spinTimer - dt);
 
   const prevY = player.position.y;
   player.position.x = THREE.MathUtils.clamp(player.position.x + moveVX * dt, -24, 24);
   player.position.z += moveVZ * dt;
 
   const gravity = featherTimer > 0 && velY < 0 ? 11.5 : 24.5;
-  velY -= gravity * dt;
-  player.position.y += velY * dt;
+  if (!groundPounding || groundPoundHang <= 0) {
+    velY -= gravity * dt;
+    player.position.y += velY * dt;
+  }
 
-  // Platform Landing & Drop Shadow Ray Height
+  // Platform Landing, Automatic Ledge Mantle & Drop Shadow Ray Height
   grounded = false;
   let shadowFloorY = -20;
 
@@ -1125,14 +1174,24 @@ function updateGame(dt) {
     const halfW = (params.width || (params.radiusTop ? params.radiusTop * 2 : 4)) / 2;
     const halfD = (params.depth || (params.radiusTop ? params.radiusTop * 2 : 4)) / 2;
 
-    if (Math.abs(player.position.x - p.position.x) <= halfW + 0.32 && Math.abs(player.position.z - p.position.z) <= halfD + 0.32) {
+    if (Math.abs(player.position.x - p.position.x) <= halfW + 0.34 && Math.abs(player.position.z - p.position.z) <= halfD + 0.34) {
       if (top <= player.position.y + 0.35 && top > shadowFloorY) shadowFloorY = top;
+
+      // Automatic Mario-style Ledge Mantle if barely missing a platform top edge
+      if (!groundPounding && velY < 3 && player.position.y < top - 0.05 && player.position.y >= top - 0.85 && Math.hypot(moveVX, moveVZ) > 2.5) {
+        player.position.y = top;
+        velY = 2.6;
+        grounded = true;
+        jumpsLeft = featherTimer > 0 ? 3 : 2;
+        vfx?.spawnBurst(player.position, 0xffffff, 5, 3, 0.6);
+      }
 
       // Landing on top
       if (prevY >= top - 0.35 && player.position.y <= top + 0.25 && velY <= 0) {
         player.position.y = top;
         velY = 0;
         grounded = true;
+        stompCombo = 0;
         jumpsLeft = featherTimer > 0 ? 3 : 2;
 
         // Hex tile collapse trigger
@@ -1232,14 +1291,33 @@ function updateGame(dt) {
   }
   animateCharacter(player, {
     vx: moveVX, vy: velY, vz: moveVZ,
-    grounded, dashTimer, groundPound: groundPounding, starTimer, shielded, dt, gameTime
+    grounded, dashTimer, groundPound: groundPounding, spinTimer, starTimer, shielded, dt, gameTime
   });
-  if (dashTimer > 0 || boostTimer > 0) vfx?.spawnTrail(player.position, 0x45f5d2, 0.75);
+  if (grounded && Math.hypot(moveVX, moveVZ) > 5.5 && Math.random() < dt * 14) {
+    vfx?.spawnTrail(player.position, 0xffffff, 0.42);
+  }
+  if (dashTimer > 0 || boostTimer > 0) vfx?.spawnTrail(player.position, 0x45f5d2, 0.78);
   if (starTimer > 0) {
     vfx?.spawnTrail(player.position, Math.random() > 0.5 ? 0xffe44d : 0x14f195, 1.0);
     triggerPvpAttack('star-ram');
   }
   updatePowerupHud();
+
+  // Star Rings (Aerial Bonus + Speed Surge!)
+  for (const sr of courseCtx.starRings || []) {
+    if (!sr.collected && Math.hypot(player.position.x - sr.x, player.position.y + 0.9 - sr.y, player.position.z - sr.z) < 2.2) {
+      sr.collected = true;
+      sr.group.visible = false;
+      levelCoins += 25;
+      state.coins += 25;
+      boostTimer = 1.6;
+      camFovOffset = 9;
+      sound.powerup();
+      vfx?.spawnBurst(sr.group.position, 0xffe066, 20, 7, 1.1);
+      showToast('⭐ STAR RING! +25 COINS + BOOST!');
+      save();
+    }
+  }
 
   // Bounce Springs
   for (const sp of courseCtx.springs) {
@@ -1348,10 +1426,13 @@ function updateGame(dt) {
     if (dist < hitR) {
       if (velY < -0.5 || groundPounding || starTimer > 0) {
         f.hp--;
-        velY = 9.5;
+        velY = 10.5;
+        jumpsLeft = Math.max(jumpsLeft, 1);
         groundPounding = false;
-        sound.bonk();
+        stompCombo++;
+        sound.tone(320 + stompCombo * 110, 0.14, 'triangle', 0.1);
         vfx?.spawnBurst(f.group.position, 0xffd738, 16, 7, 1.1);
+        if (stompCombo > 1) showToast(`💥 STOMP COMBO x${stompCombo}! +${stompCombo * 10} COINS!`);
         if (f.boss) {
           bossHealth = Math.max(0, Math.round((f.hp / 3) * 100));
           $('boss-fill').style.width = `${bossHealth}%`;
@@ -1360,7 +1441,7 @@ function updateGame(dt) {
           f.alive = false;
           f.group.visible = false;
           state.stats.stomps = (state.stats.stomps || 0) + 1;
-          state.coins += f.boss ? 100 : 15;
+          state.coins += (f.boss ? 100 : 15) + (stompCombo > 1 ? stompCombo * 10 : 0);
           save();
           if (f.boss) showToast('🐉 BOWSER BOSS DEFEATED! +100 COINS!');
         }
@@ -1426,6 +1507,8 @@ function updateGame(dt) {
 
 function updateCameraFollow(dt) {
   if (!camera || !player) return;
+  if (keys.KeyJ) camYawOffset += dt * 1.8;
+  if (keys.KeyL) camYawOffset -= dt * 1.8;
   camFovOffset = THREE.MathUtils.damp(camFovOffset, boostTimer > 0 || dashTimer > 0 ? 7.5 : 0, 7, dt);
   const baseFov = window.innerWidth / window.innerHeight < 0.82 ? 64 : 55;
   if (Math.abs(camera.fov - (baseFov + camFovOffset)) > 0.05) {
@@ -1433,14 +1516,15 @@ function updateCameraFollow(dt) {
     camera.updateProjectionMatrix();
   }
 
-  const offset = new THREE.Vector3(0, 8.2, 13.0);
+  const offset = new THREE.Vector3(0, 8.6, 13.4).applyAxisAngle(new THREE.Vector3(0, 1, 0), camYawOffset);
   const targetPos = player.position.clone().add(offset);
   if (screenShake > 0) {
     targetPos.x += (Math.random() - 0.5) * screenShake;
     targetPos.y += (Math.random() - 0.5) * screenShake;
   }
   camera.position.lerp(targetPos, 1 - Math.exp(-10 * dt));
-  camera.lookAt(player.position.x * 0.7, player.position.y + 1.1, player.position.z - 8.5);
+  const lookOffset = new THREE.Vector3(0, 1.1, -9.0).applyAxisAngle(new THREE.Vector3(0, 1, 0), camYawOffset);
+  camera.lookAt(player.position.x * 0.72 + lookOffset.x, player.position.y + lookOffset.y, player.position.z + lookOffset.z);
 
   // Keep directional sun shadow camera centered around the player!
   if (sunLight) {
@@ -1554,11 +1638,56 @@ function showWorlds() {
   $('worlds-panel').classList.remove('hidden');
 }
 
+function unlockLobbyForWallet() {
+  $('wallet-gate')?.classList.add('hidden');
+  $('menu')?.classList.remove('hidden');
+  $('bottom-nav')?.classList.remove('hidden');
+  $('currency-bar')?.classList.remove('hidden');
+  $('daily-btn')?.classList.remove('hidden');
+  if (!inGameScene) buildHomeWorld();
+  updateWalletHud();
+}
+
+function lockToWalletGate() {
+  inGameScene = false;
+  playing = false;
+  paused = false;
+  sound.stopMusic();
+  stopMultiplayer();
+  hidePanels();
+  $('hud')?.classList.add('hidden');
+  $('controls-hint')?.classList.add('hidden');
+  $('touch-controls')?.classList.add('hidden');
+  $('menu')?.classList.add('hidden');
+  $('bottom-nav')?.classList.add('hidden');
+  $('currency-bar')?.classList.add('hidden');
+  $('daily-btn')?.classList.add('hidden');
+  $('wallet-gate')?.classList.remove('hidden');
+  renderWalletGateButtons();
+  updateWalletHud();
+}
+
+function renderWalletGateButtons() {
+  const wrap = $('gate-wallet-buttons');
+  if (!wrap) return;
+  const providers = detectWalletProviders();
+  wrap.innerHTML = providers.length
+    ? providers.map((p) => `<button class="primary gate-prov-btn" data-pid="${p.id}">${p.icon} CONNECT ${p.name.toUpperCase()}</button>`).join('')
+    : '<span style="font-size:12px;color:#b8d7f5">No browser wallet extension detected — use Instant Solana Profile Wallet below or install Phantom/Solflare.</span>';
+  wrap.querySelectorAll('.gate-prov-btn').forEach((btn) => {
+    btn.onclick = () => handleWalletConnect(btn.dataset.pid);
+  });
+}
+
 async function handleWalletConnect(preferredId = null) {
   try {
     const info = await solana.connect(preferredId);
-    updateWalletHud();
-    showToast(`◈ CONNECTED: ${info.name} (${shortenAddress(info.publicKey)})`);
+    const customName = $('profile-name-input')?.value?.trim();
+    state = loadState(info.publicKey);
+    if (customName) state.username = customName.slice(0, 16);
+    save();
+    unlockLobbyForWallet();
+    showToast(`◈ PROFILE CONNECTED: ${state.username || shortenAddress(info.publicKey)}`);
     if (multiplayerSocket?.readyState === WebSocket.OPEN) {
       multiplayerSocket.close();
       connectMultiplayer();
@@ -1663,6 +1792,25 @@ function showMeta(tab) {
   }
 
   if (tab === 'modes') {
+    const topBar = document.createElement('div');
+    topBar.className = 'pass-card';
+    topBar.style.marginBottom = '14px';
+    topBar.innerHTML = `
+      <div class="pass-header-card">
+        <div>
+          <div class="modal-kicker">ADVENTURE &amp; TOURNAMENT</div>
+          <h3>300 KINGDOM STAGES &amp; 20-PLAYER CUP</h3>
+        </div>
+        <div class="menu-actions">
+          <button class="primary" id="modes-worlds-btn">🗺️ WORLD MAP (15 REALMS)</button>
+          <button class="secondary tournament-menu-btn" id="modes-cup-btn">🏆 20-PLAYER CUP</button>
+        </div>
+      </div>
+    `;
+    content.append(topBar);
+    topBar.querySelector('#modes-worlds-btn').onclick = showWorlds;
+    topBar.querySelector('#modes-cup-btn').onclick = () => { hidePanels(); startTournament(); };
+
     const grid = document.createElement('div');
     grid.className = 'mode-grid';
     PARTY_MODES.forEach((m) => {
@@ -1801,8 +1949,8 @@ function showMeta(tab) {
     });
     wrap.querySelector('#sol-disconnect-btn')?.addEventListener('click', async () => {
       await solana.disconnect();
-      updateWalletHud();
-      showMeta('vault');
+      state = loadState(null);
+      lockToWalletGate();
     });
     wrap.querySelector('#sol-airdrop-btn')?.addEventListener('click', async () => {
       try {
@@ -2095,6 +2243,9 @@ function goMenu() {
 
 // ---------- Event Wiring ----------
 
+$('gate-instant-btn')?.addEventListener('click', () => handleWalletConnect('burner'));
+$('race-status')?.addEventListener('click', () => $('race-status')?.classList.toggle('expanded'));
+
 $('play-party-btn')?.addEventListener('click', () => {
   mode = 'Party Royale';
   tournament = null;
@@ -2167,8 +2318,11 @@ document.querySelectorAll('[data-emote]').forEach((btn) => {
 });
 
 window.addEventListener('keydown', (e) => {
+  if (document.activeElement?.tagName === 'INPUT') return;
   keys[e.code] = true;
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
+  if (e.code === 'Tab' && playing) $('race-status')?.classList.toggle('expanded');
+  if (e.code === 'KeyQ') doLongJump();
   if (e.code === 'KeyC' || e.code === 'ControlLeft') triggerGroundPound();
   if (e.code === 'KeyF') usePowerup();
   if (e.code === 'Digit1') document.querySelectorAll('[data-emote]')[0]?.click();
@@ -2201,6 +2355,7 @@ try {
   window.__KINGDOM_PARTY_READY__ = true;
   document.getElementById('fallback-layer')?.remove();
   $('loading-screen')?.classList.add('hidden');
+  renderWalletGateButtons();
   updateWalletHud();
 } catch (err) {
   console.error('[SUPER KINGDOM PARTY 3D] Startup failed:', err);

@@ -248,10 +248,11 @@ export function makeHeroModel(name = 'Pudgy Pengu', cosmetic = 'Classic Kingdom'
   shadowDisc.renderOrder = 2;
   root.add(shadowDisc);
 
+  // Crisp glowing ring under your own character so you always track yourself in 24-player crowds
   if (castShadows) {
     const playerRing = new THREE.Mesh(
       new THREE.RingGeometry(0.68, 0.86, 28),
-      new THREE.MeshBasicMaterial({ color: 0x14f195, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0x14f195, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })
     );
     playerRing.rotation.x = -Math.PI / 2;
     playerRing.position.y = 0.04;
@@ -312,12 +313,12 @@ export function showCharacterEmote(group, text) {
   group.userData.emoteTimer = 2.4;
 }
 
-export function animateCharacter(group, { vx = 0, vy = 0, vz = 0, grounded = true, dashTimer = 0, groundPound = false, starTimer = 0, shielded = false, dt = 0.016, gameTime = 0 }) {
+export function animateCharacter(group, { vx = 0, vy = 0, vz = 0, grounded = true, dashTimer = 0, groundPound = false, spinTimer = 0, starTimer = 0, shielded = false, dt = 0.016, gameTime = 0 }) {
   const u = group?.userData;
   if (!u || !u.rig) return;
 
-  if (grounded && !u.wasGrounded) u.squashY = 0.68;
-  else if (!grounded && u.wasGrounded && vy > 2) u.squashY = 1.28;
+  if (grounded && !u.wasGrounded) u.squashY = 0.66;
+  else if (!grounded && u.wasGrounded && vy > 2) u.squashY = 1.3;
   u.wasGrounded = grounded;
   u.squashY = THREE.MathUtils.damp(u.squashY, 1.0, 14, dt);
 
@@ -326,13 +327,22 @@ export function animateCharacter(group, { vx = 0, vy = 0, vz = 0, grounded = tru
 
   const horizSpeed = Math.hypot(vx, vz);
   const moving = horizSpeed > 0.45;
-  const strideFreq = dashTimer > 0 ? 24 : 15;
-  const strideAmp = Math.min(0.85, 0.25 + horizSpeed * 0.055);
+  const strideFreq = dashTimer > 0 ? 25 : 16;
+  const strideAmp = Math.min(0.92, 0.28 + horizSpeed * 0.058);
 
   if (groundPound) {
-    u.rig.rotation.x += dt * 22;
+    u.rig.rotation.x += dt * 24;
+  } else if (dashTimer > 0 && !grounded) {
+    // Horizontal Air-Dive pose!
+    u.rig.rotation.x = THREE.MathUtils.damp(u.rig.rotation.x, 0.95, 16, dt);
+    u.rig.rotation.y += dt * 16;
+  } else if (spinTimer > 0) {
+    // Double-jump somersault spin!
+    u.rig.rotation.x += dt * 18;
+    u.rig.rotation.y = THREE.MathUtils.damp(u.rig.rotation.y, 0, 12, dt);
   } else {
-    u.rig.rotation.x = THREE.MathUtils.damp(u.rig.rotation.x, grounded ? (moving ? 0.14 : 0) : THREE.MathUtils.clamp(-vy * 0.03, -0.35, 0.28), 12, dt);
+    u.rig.rotation.x = THREE.MathUtils.damp(u.rig.rotation.x, grounded ? (moving ? 0.16 : 0) : THREE.MathUtils.clamp(-vy * 0.035, -0.35, 0.28), 14, dt);
+    u.rig.rotation.y = THREE.MathUtils.damp(u.rig.rotation.y, 0, 14, dt);
   }
 
   u.legs?.forEach((leg, i) => {
