@@ -1,0 +1,22 @@
+{
+  "name": "super-kingdom-party-3d",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Super Kingdom Party 3D — Mario 3D World + Pudgy Party massive online PvP multiplayer platformer on Solana",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "multiplayer": "node server.js",
+    "start": "python3 start_game.py",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

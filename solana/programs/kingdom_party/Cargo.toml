@@ -1,0 +1,20 @@
+[package]
+name = "kingdom_party"
+version = "0.1.0"
+description = "Super Kingdom Party 3D — On-chain Player Profiles, PvP Match Escrow & Crown Rewards on Solana"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "kingdom_party"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "0.32.1"

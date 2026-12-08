@@ -1,0 +1,3 @@
+SANTA RUN 300 — project source
+
+The supplied project did not include a separate third-party asset licence. The game source, original procedural scene code, styles and documentation in this project are provided for the project owner's use. Third-party dependencies remain subject to their own licences. Three.js is MIT licensed; ws and Vite retain their respective upstream licences.

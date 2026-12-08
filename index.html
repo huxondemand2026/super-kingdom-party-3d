@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1458d6" />
+  <title>SUPER KINGDOM PARTY 3D — Solana PvP Platformer Royale</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/style.css?v=3.0.0" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="world"></canvas>
+    <div id="loading-screen" class="loading-screen">
+      <div class="loader-mark">👑</div>
+      <strong>SUPER KINGDOM PARTY 3D</strong>
+      <span>Initializing 3D World Shaders &amp; Solana PvP Relay…</span>
+      <i></i>
+    </div>
+    <div class="vignette"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">🎅</span>
+        <span class="brand-word">KINGDOM PARTY <b>3D</b><small>SANTA SEASON 01 · SOLANA PVP</small></span>
+      </div>
+      <div class="wallet">
+        <span>🪙 <b id="coin-count">0</b></span>
+        <span>👑 <b id="crown-count">0</b></span>
+        <span>⭐ <b id="star-count">0</b></span>
+        <span>💎 <b id="shard-count">0</b></span>
+      </div>
+      <div class="top-actions">
+        <button class="solana-pill" id="wallet-btn" title="Connect Solana Wallet">
+          <span class="sol-dot" id="sol-dot"></span>
+          <span id="wallet-label">CONNECT SOLANA</span>
+          <small id="wallet-balance">DEVNET</small>
+        </button>
+        <button class="daily-btn" id="daily-btn">🎁 DAILY</button>
+        <button class="icon-btn" id="sound-btn" title="Toggle sound">♫</button>
+      </div>
+    </header>
+
+    <main id="menu" class="screen menu-screen">
+      <div class="menu-copy">
+        <div class="eyebrow"><span class="pulse"></span> LIVE MASSIVE PVP PARTY ON SOLANA</div>
+        <div class="season-kicker"><span id="season-emoji">🎅</span><span id="season-label">SANTA SEASON 01 · HOLIDAY ROYALE</span><i>LIVE EVENT</i></div>
+        <h1>SUPER<br><em>KINGDOM PARTY</em></h1>
+        <p class="lead">Mario-style 3D kingdoms decked out for Santa Season! Ride clear warp pipes, smash ? blocks, bump rivals off hex arenas, unlock Pudgy NFTs &amp; climb the 40-tier Battle Pass on Solana.</p>
+        <div class="menu-actions">
+          <button class="primary" id="play-party-btn">ONLINE PVP ROYALE <span>↗</span></button>
+          <button class="secondary" id="play-btn"><span>🍄</span> 300 WORLDS</button>
+          <button class="secondary" data-panel="worlds"><span>🗺️</span> WORLD MAP</button>
+          <button class="secondary tournament-menu-btn" id="tournament-btn">🏆 20-PLAYER CUP</button>
+        </div>
+        <div class="room-bar">
+          <input id="room-input" type="text" maxlength="24" placeholder="Room code (default: quickplay)" />
+          <button class="secondary compact" id="join-room-btn">JOIN / CREATE ROOM</button>
+          <span class="net-badge" id="menu-net-status">⚡ Ready for PvP</span>
+        </div>
+        <div class="hero-proof">
+          <span>🍄 Clear Pipes &amp; ? Blocks</span>
+          <span>🐧 Pudgy-Style PvP Brawl</span>
+          <span>◈ Solana Wallet &amp; Wagers</span>
+          <span>👑 24-64 Player Lobbies</span>
+        </div>
+      </div>
+
+      <aside class="home-showcase">
+        <div class="showcase-top"><span class="live-dot"></span> SOLANA PARTY ARENA <span class="event-code" id="showcase-cluster">DEVNET</span></div>
+        <div class="showcase-art">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-glow"></div>
+          <div class="showcase-snow">✦　⭐　👑　⭐　✦</div>
+          <div class="showcase-character" id="showcase-hero-emoji">🐧</div>
+          <div class="showcase-gift gift-a">🍄</div>
+          <div class="showcase-gift gift-b">⭐</div>
+          <div class="showcase-caption">KINGDOM<br><b>ROYALE 3D</b></div>
+        </div>
+        <div class="showcase-bottom">
+          <div><small>SELECTED HERO</small><strong id="showcase-hero-name">Pudgy Pengu</strong></div>
+          <button data-meta="heroes" aria-label="Change Hero">↗</button>
+        </div>
+        <div class="event-progress">
+          <div><span>CROWN BATTLE PASS</span><b id="pass-tier-label">TIER 00 <i>/ 40</i></b></div>
+          <div class="event-track"><i id="pass-bar-fill"></i></div>
+        </div>
+      </aside>
+
+      <div class="menu-bottom">
+        <div class="stat-chip"><b>300</b><span>3D STAGES</span></div>
+        <div class="stat-chip"><b>15</b><span>KINGDOMS</span></div>
+        <div class="stat-chip"><b>64</b><span>MAX / ROOM</span></div>
+        <div class="stat-chip"><b>SOL</b><span>ON-CHAIN PVP</span></div>
+      </div>
+    </main>
+
+    <section id="hud" class="hud hidden">
+      <div class="level-pill">
+        <small id="world-name">MUSHROOM MEADOW</small>
+        <strong>STAGE <span id="level-number">1</span></strong>
+      </div>
+      <div class="objective">
+        <span id="powerup-badge" class="powerup-badge">NO ITEM</span>
+        <b id="objective-text">Reach the Goal Flagpole!</b>
+      </div>
+      <div class="hud-right">
+        <div class="ping-pill" id="net-pill">🟢 LOCAL</div>
+        <div class="hearts" id="hearts">❤️❤️❤️</div>
+        <button class="icon-btn" id="pause-btn">Ⅱ</button>
+      </div>
+      <div class="progress-track"><div id="progress-fill"></div></div>
+      <div id="race-status" class="race-status" aria-live="polite"></div>
+      <div id="kill-feed" class="kill-feed" aria-live="polite"></div>
+      <div id="boss-bar" class="boss-bar hidden"><span>BOWSER BOSS</span><div><i id="boss-fill"></i></div></div>
+      <div id="emote-bar" class="emote-bar">
+        <button data-emote="👋 GG!">1 👋</button>
+        <button data-emote="🔥 LET'S GO!">2 🔥</button>
+        <button data-emote="😂 BONK!">3 😂</button>
+        <button data-emote="👑 MINE!">4 👑</button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+    <div id="controls-hint" class="controls-hint hidden">
+      WASD/ARROWS MOVE · <b>SPACE</b> 2× JUMP · <b>SHIFT</b> DASH TACKLE · <b>C</b> GROUND POUND · <b>F</b> POWER-UP · <b>1-4</b> EMOTE
+    </div>
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="dpad">
+        <button data-key="ArrowUp">▲</button>
+        <div><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
+      </div>
+      <div class="touch-action-stack">
+        <button id="touch-power" class="power-btn">USE</button>
+        <button id="touch-pound" class="pound-btn">SLAM</button>
+        <button id="touch-dash" class="dash-btn">DASH</button>
+        <button id="touch-jump" class="jump-btn">JUMP</button>
+      </div>
+    </div>
+
+    <section id="pause-panel" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-kicker">TAKE A BREATHER</div>
+        <h2>PAUSED</h2>
+        <button class="primary full" id="resume-btn">BACK TO GAME</button>
+        <button class="secondary full" id="quit-btn">MAIN MENU</button>
+      </div>
+    </section>
+
+    <section id="clear-panel" class="modal hidden">
+      <div class="modal-card clear-card">
+        <div class="win-icon">👑</div>
+        <div class="modal-kicker">STAGE CLEAR</div>
+        <h2>VICTORY ROYALE!</h2>
+        <div class="earned" id="earned-text">+150 coins · +1 crown</div>
+        <div class="rating" id="rating">⭐⭐⭐</div>
+        <button class="primary full" id="claim-crown-sol-btn">◈ RECORD CROWN ON SOLANA</button>
+        <button class="primary full" id="next-btn">NEXT STAGE <span>→</span></button>
+        <button class="secondary full" id="map-btn">WORLD MAP</button>
+      </div>
+    </section>
+
+    <section id="gameover-panel" class="modal hidden">
+      <div class="modal-card">
+        <div class="win-icon">💫</div>
+        <div class="modal-kicker">KNOCKED OUT</div>
+        <h2>TRY AGAIN!</h2>
+        <p>Jump back into the kingdom arena.</p>
+        <button class="primary full" id="retry-btn">PLAY AGAIN</button>
+        <button class="secondary full" id="gameover-menu-btn">MAIN MENU</button>
+      </div>
+    </section>
+
+    <section id="tournament-panel" class="modal hidden">
+      <div class="modal-card tournament-card">
+        <div class="modal-kicker">KINGDOM PARTY 3D · CUP</div>
+        <h2>THE 20-PLAYER CUP</h2>
+        <div id="tournament-summary"></div>
+        <button class="primary full" id="tournament-action">START ROUND 1</button>
+        <button class="secondary full" id="tournament-menu">CLOSE</button>
+      </div>
+    </section>
+
+    <section id="worlds-panel" class="drawer hidden">
+      <div class="drawer-head"><div><div class="modal-kicker">CHOOSE YOUR KINGDOM</div><h2>WORLD MAP (15 REALMS)</h2></div><button class="icon-btn close-btn" data-close>✕</button></div>
+      <div id="world-grid" class="world-grid"></div>
+    </section>
+
+    <section id="meta-panel" class="drawer hidden">
+      <div class="drawer-head"><div><div class="modal-kicker">KINGDOM PARTY HQ</div><h2 id="meta-title">HEROES</h2></div><button class="icon-btn close-btn" data-close>✕</button></div>
+      <div id="meta-content"></div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-home"><span>🏠</span>HOME</button>
+      <button class="nav-item" data-meta="heroes"><span>🎅</span>HEROES</button>
+      <button class="nav-item" data-meta="modes"><span>🎮</span>MODES</button>
+      <button class="nav-item" data-meta="vault"><span>◈</span>NFT &amp; SOL</button>
+      <button class="nav-item" data-meta="pass"><span>🎟️</span>PASS</button>
+      <button class="nav-item" data-meta="quests"><span>📜</span>QUESTS</button>
+      <button class="nav-item" data-meta="upgrades"><span>⚒️</span>UPGRADES</button>
+      <button class="nav-item" data-meta="shop"><span>🛍️</span>SHOP</button>
+      <button class="nav-item" data-meta="settings"><span>⚙️</span>SETTINGS</button>
+    </nav>
+  </div>
+
+  <script src="./src/fallback.js?v=3.0.0"></script>
+  <script>
+    window.addEventListener('error', function (event) {
+      if (!window.__KINGDOM_PARTY_READY__ && event.target && event.target.tagName === 'SCRIPT') {
+        window.startKingdomFallback && window.startKingdomFallback('The 3D module could not be loaded.');
+      }
+    }, true);
+    window.addEventListener('unhandledrejection', function (event) {
+      if (!window.__KINGDOM_PARTY_READY__) {
+        window.startKingdomFallback && window.startKingdomFallback('A 3D module failed to load.');
+      }
+    });
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./src/main.js?v=3.0.0"></script>
+</body>
+</html>

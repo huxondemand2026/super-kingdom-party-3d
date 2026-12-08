@@ -1,0 +1,80 @@
+{
+  "address": "KP3Dy7W9xQv4M8N2rT6bH5pL3vA9sK2wX7mZ4qR8nP1",
+  "metadata": {
+    "name": "kingdom_party",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Super Kingdom Party 3D — On-chain Player Profiles, PvP Match Escrow & Crown Rewards on Solana"
+  },
+  "instructions": [
+    {
+      "name": "initialize_config",
+      "accounts": [
+        { "name": "config", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [99, 111, 110, 102, 105, 103] }] } },
+        { "name": "authority", "writable": true, "signer": true },
+        { "name": "treasury" },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [{ "name": "fee_bps", "type": "u16" }]
+    },
+    {
+      "name": "register_profile",
+      "accounts": [
+        { "name": "profile", "writable": true },
+        { "name": "player", "writable": true, "signer": true },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "username", "type": "string" },
+        { "name": "hero_id", "type": "u8" }
+      ]
+    },
+    {
+      "name": "equip_hero",
+      "accounts": [
+        { "name": "profile", "writable": true },
+        { "name": "authority", "signer": true },
+        { "name": "player", "signer": true }
+      ],
+      "args": [{ "name": "hero_id", "type": "u8" }]
+    },
+    {
+      "name": "create_match",
+      "accounts": [
+        { "name": "config", "writable": true },
+        { "name": "match_escrow", "writable": true },
+        { "name": "authority" },
+        { "name": "creator", "writable": true, "signer": true },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "match_id", "type": "u64" },
+        { "name": "room_code", "type": "string" },
+        { "name": "entry_lamports", "type": "u64" },
+        { "name": "max_players", "type": "u8" }
+      ]
+    },
+    {
+      "name": "join_match",
+      "accounts": [
+        { "name": "match_escrow", "writable": true },
+        { "name": "player_profile", "writable": true },
+        { "name": "player", "writable": true, "signer": true },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": []
+    },
+    {
+      "name": "settle_match",
+      "accounts": [
+        { "name": "config", "writable": true },
+        { "name": "match_escrow", "writable": true },
+        { "name": "authority", "signer": true },
+        { "name": "treasury", "writable": true },
+        { "name": "winner", "writable": true },
+        { "name": "winner_profile", "writable": true }
+      ],
+      "args": [{ "name": "winner_xp", "type": "u64" }]
+    }
+  ]
+}
